@@ -61,6 +61,16 @@ function remiseBlackWeek(item) {
     if (item.price >= 1399) return 100;
     return 0;
 }
+// NOEL26 : promo de Noël lancée le 16/12/2026 à la demande de Mehdi, mêmes remises que BLACK26
+// (réutilise remiseBlackWeek : -100€ par paire à 1399€ et plus, -10% sur les accessoires, rien sur
+// les tenues, locations et essais). Pas de date de fin donnée : renseigner NOEL_FIN (ex.
+// new Date('2026-12-25T23:59:59+04:00')) pour que le code s'éteigne tout seul comme BLACK26.
+const NOEL_DEBUT = new Date('2026-12-16T00:00:00+04:00');
+const NOEL_FIN = null;
+function noelActive() {
+    const maintenant = new Date();
+    return maintenant >= NOEL_DEBUT && (!NOEL_FIN || maintenant <= NOEL_FIN);
+}
 document.addEventListener('DOMContentLoaded', function () {
     const bandeau = document.getElementById('bandeau-black-week');
     if (bandeau && !blackWeekActive()) bandeau.remove();
@@ -628,6 +638,9 @@ function updateCartUI() {
     if (appliedPromo === 'BLACK26' && !blackWeekActive()) {
         appliedPromo = null;
     }
+    if (appliedPromo === 'NOEL26' && !noelActive()) {
+        appliedPromo = null;
+    }
 
     let subtotal = 0;
     discountAmount = 0;
@@ -635,7 +648,7 @@ function updateCartUI() {
     cart.forEach(item => {
         subtotal += item.price;
 
-        if (appliedPromo === 'BLACK26') {
+        if (appliedPromo === 'BLACK26' || appliedPromo === 'NOEL26') {
             discountAmount += remiseBlackWeek(item);
         }
 
@@ -904,6 +917,18 @@ async function applyPromoCode() {
         appliedPromo = code;
         input.value = '';
         updateCartUI();
+    } else if (code === 'NOEL26') {
+        if (!noelActive()) {
+            showCustomAlert("Le code NOEL26 n'est plus valable.");
+            return;
+        }
+        if (!cart.some(item => remiseBlackWeek(item) > 0)) {
+            showCustomAlert("Le code NOEL26 s'applique aux paires de roues à 1399€ et plus et aux accessoires. Ajoutez-en un à votre panier pour en profiter.");
+            return;
+        }
+        appliedPromo = code;
+        input.value = '';
+        updateCartUI();
     } else if (code === 'GRAVEL26') {
         const hasGravel = cart.some(item => item.title.toLowerCase().includes('gravel'));
         if (!hasGravel) {
@@ -945,6 +970,11 @@ function submitOrder() {
     // Sécurité : le code BLACK26 a pu expirer pendant que le panier restait ouvert.
     if (appliedPromo === 'BLACK26' && !blackWeekActive()) {
         showCustomAlert("Le code BLACK26 a expiré : la Black Week s'est terminée dimanche 29 novembre à minuit. Votre panier a été recalculé au tarif normal.");
+        removePromoCode();
+        return;
+    }
+    if (appliedPromo === 'NOEL26' && !noelActive()) {
+        showCustomAlert("Le code NOEL26 a expiré. Votre panier a été recalculé au tarif normal.");
         removePromoCode();
         return;
     }
