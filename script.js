@@ -63,10 +63,10 @@ function remiseBlackWeek(item) {
 }
 // NOEL26 : promo de Noël lancée le 16/12/2026 à la demande de Mehdi, mêmes remises que BLACK26
 // (réutilise remiseBlackWeek : -100€ par paire à 1399€ et plus, -10% sur les accessoires, rien sur
-// les tenues, locations et essais). Pas de date de fin donnée : renseigner NOEL_FIN (ex.
-// new Date('2026-12-25T23:59:59+04:00')) pour que le code s'éteigne tout seul comme BLACK26.
+// les tenues, locations et essais). Fin le 31/12/2026 à 23:59 (heure de La Réunion), demande de
+// Mehdi le 16/12/2026 : le code s'éteint tout seul comme BLACK26. NOEL_FIN null = pas de fin.
 const NOEL_DEBUT = new Date('2026-12-16T00:00:00+04:00');
-const NOEL_FIN = null;
+const NOEL_FIN = new Date('2026-12-31T23:59:59+04:00');
 function noelActive() {
     const maintenant = new Date();
     return maintenant >= NOEL_DEBUT && (!NOEL_FIN || maintenant <= NOEL_FIN);
@@ -919,7 +919,7 @@ async function applyPromoCode() {
         updateCartUI();
     } else if (code === 'NOEL26') {
         if (!noelActive()) {
-            showCustomAlert("Le code NOEL26 n'est plus valable.");
+            showCustomAlert("Le code NOEL26 n'est plus valable : la promo de Noël s'est terminée le 31 décembre à minuit.");
             return;
         }
         if (!cart.some(item => remiseBlackWeek(item) > 0)) {
