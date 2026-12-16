@@ -74,6 +74,8 @@ function noelActive() {
 document.addEventListener('DOMContentLoaded', function () {
     const bandeau = document.getElementById('bandeau-black-week');
     if (bandeau && !blackWeekActive()) bandeau.remove();
+    const bandeauNoel = document.getElementById('bandeau-noel');
+    if (bandeauNoel && !noelActive()) bandeauNoel.remove();
 });
 
 let lastHubSelected = "";
